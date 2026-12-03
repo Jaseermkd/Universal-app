@@ -1,12 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
+
     <title>Universal Mobile Parts</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .ad-section {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .ad-button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .reward-button {
+            background: #15803d;
+        }
+    </style>
 </head>
+
 <body>
 
 <header>
@@ -15,38 +46,73 @@
 </header>
 
 <main>
+
     <section class="search-box">
+
         <h2>Search Mobile Model</h2>
+
         <input
             type="search"
             id="searchInput"
             placeholder="Search phone brand or model..."
         >
+
     </section>
 
     <section>
+
         <h2>Mobile Brands</h2>
+
         <div id="brands" class="grid"></div>
+
     </section>
 
     <section>
+
         <h2>Spare Parts Categories</h2>
+
         <div id="categories" class="grid"></div>
+
     </section>
 
     <section>
+
         <h2>Phone Models</h2>
+
         <div id="models" class="model-list"></div>
+
+    </section>
+
+    <section class="ad-section">
+
+        <h2>Watch Advertisements</h2>
+
+        <button
+            class="ad-button"
+            onclick="showInterstitial()">
+            Show Full Screen Ad
+        </button>
+
+        <button
+            class="ad-button reward-button"
+            onclick="showRewarded()">
+            Watch Ad & Get Reward
+        </button>
+
     </section>
 
     <div class="notice">
+
         <strong>Compatibility Notice</strong>
+
         <p>
             Always verify the exact model number and part revision
             before purchasing. Similar phone sizes do not guarantee
             part compatibility.
         </p>
+
     </div>
+
 </main>
 
 <footer>
@@ -54,5 +120,32 @@
 </footer>
 
 <script src="app.js"></script>
+
+<script>
+
+    function showInterstitial() {
+
+        if (window.AndroidAds) {
+            window.AndroidAds.showInterstitial();
+        }
+    }
+
+    function showRewarded() {
+
+        if (window.AndroidAds) {
+            window.AndroidAds.showRewarded();
+        }
+    }
+
+    window.onUnityRewardEarned = function() {
+
+        alert(
+            "പരസ്യം പൂർണ്ണമായി കണ്ടു. Reward ലഭിച്ചു!"
+        );
+
+    };
+
+</script>
+
 </body>
 </html>
