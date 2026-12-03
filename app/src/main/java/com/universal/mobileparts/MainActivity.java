@@ -1,10 +1,10 @@
+
 package com.universal.mobileparts;
 
 import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
-import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -14,11 +14,11 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Toast;
+import android.view.View;
 
 import com.unity3d.ads.UnityAds;
 import com.unity3d.ads.UnityAdsError;
 import com.unity3d.ads.InitializationConfiguration;
-import com.unity3d.ads.InitializationListener;
 import com.unity3d.ads.BannerAd;
 import com.unity3d.ads.BannerSize;
 import com.unity3d.ads.BannerLoadConfiguration;
@@ -34,17 +34,10 @@ import com.unity3d.ads.ShowFinishState;
 public class MainActivity extends Activity {
 
     private static final String GAME_ID = "800484296";
+    private static final String BANNER_ID = "BP_Banner_Android";
+    private static final String INTERSTITIAL_ID = "BP_Interstitial_Android";
+    private static final String REWARDED_ID = "BP_Rewarded_Android";
 
-    private static final String BANNER_ID =
-            "BP_Banner_Android";
-
-    private static final String INTERSTITIAL_ID =
-            "BP_Interstitial_Android";
-
-    private static final String REWARDED_ID =
-            "BP_Rewarded_Android";
-
-    // ആദ്യം ടെസ്റ്റ് പരസ്യങ്ങൾ മാത്രം
     private static final boolean TEST_MODE = true;
 
     private WebView webView;
@@ -59,7 +52,6 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-
         getWindow().setFlags(
                 WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
@@ -69,36 +61,24 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
 
         webView = new WebView(this);
-
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
-
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
 
-        webView.addJavascriptInterface(
-                new AdsBridge(),
-                "AndroidAds"
-        );
+        webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
 
-        root.addView(
-                webView,
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        0,
-                        1
-                )
-        );
+        root.addView(webView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1
+        ));
 
         bannerContainer = new FrameLayout(this);
-
-        root.addView(
-                bannerContainer,
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        dp(50)
-                )
-        );
+        root.addView(bannerContainer, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(50)
+        ));
 
         setContentView(root);
 
@@ -108,11 +88,10 @@ public class MainActivity extends Activity {
     }
 
     private int dp(int value) {
-        return (int) (value *
-                getResources().getDisplayMetrics().density);
+        return (int) (value * getResources()
+                .getDisplayMetrics().density);
     }
 
-    // Unity Ads ആരംഭിക്കുന്നു
     private void initializeUnityAds() {
 
         InitializationConfiguration config =
@@ -121,29 +100,26 @@ public class MainActivity extends Activity {
                         .build();
 
         UnityAds.initialize(config, error -> {
-
             if (error == null) {
+                Log.d("UnityAds", "SDK initialized");
 
-                Log.d("UnityAds", "Initialization successful");
-
-                loadBanner();
-                loadInterstitial();
-                loadRewarded();
-
+                runOnUiThread(() -> {
+                    loadBanner();
+                    loadInterstitial();
+                    loadRewarded();
+                });
             } else {
-
                 Log.e("UnityAds",
                         "Initialization failed: " + error.getMessage());
-
             }
         });
     }
 
-    // ---------------- BANNER AD ----------------
+    // BANNER AD
 
     private void loadBanner() {
 
-        BannerShowListener listener =
+        BannerShowListener showListener =
                 new BannerShowListener() {
 
             @Override
@@ -158,11 +134,9 @@ public class MainActivity extends Activity {
 
             @Override
             public void onBannerFailedToShow(
-                    BannerAd ad,
-                    UnityAdsError error) {
-
-                Log.e("UnityAds",
-                        "Banner error: " + error.getMessage());
+                    BannerAd ad, UnityAdsError error) {
+                Log.e("UnityAds", "Banner show failed: "
+                        + error.getMessage());
             }
         };
 
@@ -171,23 +145,17 @@ public class MainActivity extends Activity {
                         BANNER_ID,
                         new BannerSize(320, 50)
                 )
-                .withListener(listener)
+                .withListener(showListener)
                 .build();
 
         BannerAd.load(config, (ad, error) -> {
-
             if (ad != null) {
-
                 bannerAd = ad;
-
                 View adView = ad.getView();
 
                 runOnUiThread(() -> {
-
                     if (adView != null && !isFinishing()) {
-
                         bannerContainer.removeAllViews();
-
                         bannerContainer.addView(
                                 adView,
                                 new FrameLayout.LayoutParams(
@@ -198,44 +166,27 @@ public class MainActivity extends Activity {
                         );
                     }
                 });
-
             } else {
-
-                Log.e("UnityAds",
-                        "Banner load failed: " + error.getMessage());
-
+                Log.e("UnityAds", "Banner load failed: "
+                        + (error != null ? error.getMessage() : "Unknown error"));
             }
         });
     }
 
-    // ---------------- INTERSTITIAL AD ----------------
+    // INTERSTITIAL AD
 
     private void loadInterstitial() {
 
         LoadConfiguration config =
-                new LoadConfiguration.Builder(INTERSTITIAL_ID)
-                        .build();
+                new LoadConfiguration.Builder(INTERSTITIAL_ID).build();
 
         InterstitialAd.load(config, (ad, error) -> {
-
             if (ad != null) {
-
                 interstitialAd = ad;
-
-                ad.setOnAdExpired(expiredAd -> {
-
-                    interstitialAd = null;
-                    loadInterstitial();
-
-                });
-
                 Log.d("UnityAds", "Interstitial loaded");
-
             } else {
-
-                Log.e("UnityAds",
-                        "Interstitial load failed: " + error.getMessage());
-
+                Log.e("UnityAds", "Interstitial load failed: "
+                        + (error != null ? error.getMessage() : "Unknown error"));
             }
         });
     }
@@ -243,13 +194,9 @@ public class MainActivity extends Activity {
     private void showInterstitial() {
 
         if (interstitialAd == null) {
-
-            Toast.makeText(
-                    this,
-                    "പരസ്യം തയ്യാറായിട്ടില്ല",
-                    Toast.LENGTH_SHORT
-            ).show();
-
+            Toast.makeText(this,
+                    "പരസ്യം തയ്യാറായിട്ടില്ല. വീണ്ടും ശ്രമിക്കുക.",
+                    Toast.LENGTH_SHORT).show();
             loadInterstitial();
             return;
         }
@@ -259,7 +206,6 @@ public class MainActivity extends Activity {
 
         ad.show(
                 new ShowConfiguration.Builder().build(),
-
                 new InterstitialShowListener() {
 
             @Override
@@ -274,53 +220,34 @@ public class MainActivity extends Activity {
 
             @Override
             public void onCompleted(
-                    InterstitialAd ad,
-                    ShowFinishState state) {
-
+                    InterstitialAd ad, ShowFinishState state) {
                 loadInterstitial();
             }
 
             @Override
             public void onFailed(
-                    InterstitialAd ad,
-                    UnityAdsError error) {
-
-                Log.e("UnityAds",
-                        "Interstitial show failed: " + error.getMessage());
-
+                    InterstitialAd ad, UnityAdsError error) {
+                Log.e("UnityAds", "Interstitial show failed: "
+                        + error.getMessage());
                 loadInterstitial();
             }
         });
     }
 
-    // ---------------- REWARDED AD ----------------
+    // REWARDED AD
 
     private void loadRewarded() {
 
         LoadConfiguration config =
-                new LoadConfiguration.Builder(REWARDED_ID)
-                        .build();
+                new LoadConfiguration.Builder(REWARDED_ID).build();
 
         RewardedAd.load(config, (ad, error) -> {
-
             if (ad != null) {
-
                 rewardedAd = ad;
-
-                ad.setOnAdExpired(expiredAd -> {
-
-                    rewardedAd = null;
-                    loadRewarded();
-
-                });
-
                 Log.d("UnityAds", "Rewarded loaded");
-
             } else {
-
-                Log.e("UnityAds",
-                        "Rewarded load failed: " + error.getMessage());
-
+                Log.e("UnityAds", "Rewarded load failed: "
+                        + (error != null ? error.getMessage() : "Unknown error"));
             }
         });
     }
@@ -328,13 +255,9 @@ public class MainActivity extends Activity {
     private void showRewarded() {
 
         if (rewardedAd == null) {
-
-            Toast.makeText(
-                    this,
-                    "Rewarded പരസ്യം തയ്യാറായിട്ടില്ല",
-                    Toast.LENGTH_SHORT
-            ).show();
-
+            Toast.makeText(this,
+                    "Reward പരസ്യം തയ്യാറായിട്ടില്ല. വീണ്ടും ശ്രമിക്കുക.",
+                    Toast.LENGTH_SHORT).show();
             loadRewarded();
             return;
         }
@@ -344,7 +267,6 @@ public class MainActivity extends Activity {
 
         ad.show(
                 new ShowConfiguration.Builder().build(),
-
                 new RewardedShowListener() {
 
             @Override
@@ -359,30 +281,22 @@ public class MainActivity extends Activity {
 
             @Override
             public void onCompleted(
-                    RewardedAd ad,
-                    ShowFinishState state) {
-
+                    RewardedAd ad, ShowFinishState state) {
                 loadRewarded();
             }
 
             @Override
             public void onFailed(
-                    RewardedAd ad,
-                    UnityAdsError error) {
-
-                Log.e("UnityAds",
-                        "Rewarded show failed: " + error.getMessage());
-
+                    RewardedAd ad, UnityAdsError error) {
+                Log.e("UnityAds", "Rewarded show failed: "
+                        + error.getMessage());
                 loadRewarded();
             }
 
             @Override
             public void onRewarded(RewardedAd ad) {
-
                 runOnUiThread(() -> {
-
                     if (webView != null) {
-
                         webView.evaluateJavascript(
                                 "window.onUnityRewardEarned && window.onUnityRewardEarned()",
                                 null
@@ -393,36 +307,38 @@ public class MainActivity extends Activity {
         });
     }
 
-    // HTML-ൽ നിന്ന് പരസ്യം വിളിക്കാൻ
+    // HTML BUTTON CONNECTION
+
     private class AdsBridge {
 
         @JavascriptInterface
         public void showInterstitial() {
-
-            runOnUiThread(() -> showInterstitial());
+            runOnUiThread(() -> MainActivity.this.showInterstitial());
         }
 
         @JavascriptInterface
         public void showRewarded() {
-
-            runOnUiThread(() -> showRewarded());
+            runOnUiThread(() -> MainActivity.this.showRewarded());
         }
     }
 
     @Override
     protected void onDestroy() {
-
         if (webView != null) {
             webView.destroy();
             webView = null;
         }
+
+        bannerContainer = null;
+        bannerAd = null;
+        interstitialAd = null;
+        rewardedAd = null;
 
         super.onDestroy();
     }
 
     @Override
     public void onBackPressed() {
-
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
